@@ -25,10 +25,12 @@ class ChecklistItem extends Model
         'rating_options' => 'array',
         'rating_value' => 'integer',
         'is_placeholder' => 'boolean',
+        'display_order' => 'integer',
     ];
 
     public const RATING_TYPES = [
         'scale_1_5' => '1-5 Scale',
+        'scale_1_7' => '1-7 Scale',
         'scale_1_10' => '1-10 Scale',
         'yes_no' => 'Yes/No',
         'pass_fail' => 'Pass/Fail',
@@ -42,6 +44,15 @@ class ChecklistItem extends Model
             3 => '3 - Good',
             4 => '4 - Very Good',
             5 => '5 - Excellent',
+        ],
+        'scale_1_7' => [
+            1 => '1 - Poor',
+            2 => '2 - Fair', 
+            3 => '3 - Good',
+            4 => '4 - Average',
+            5 => '5 - Good',
+            6 => '6 - Very Good',
+            7 => '7 - Excellent',
         ],
         'scale_1_10' => [
             1 => '1 - Very Poor',
@@ -68,6 +79,11 @@ class ChecklistItem extends Model
     public function checklist()
     {
         return $this->belongsTo(Checklist::class);
+    }
+
+    public function answers()
+    {
+        return $this->hasMany(SubmissionAnswer::class);
     }
 
     public function getRatingLabel()

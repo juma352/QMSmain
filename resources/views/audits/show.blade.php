@@ -50,7 +50,45 @@
                 
                 <hr class="my-4">
                 
-               
+                <h5 class="text-primary fw-semibold mb-3">Associated Checklist</h5>
+                @if($audit->checklist)
+                    <div class="alert alert-success border-0 rounded-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="alert-heading fw-semibold mb-1">
+                                    <i class="fas fa-clipboard-check me-2"></i>{{ $audit->checklist->title }}
+                                </h6>
+                                <p class="mb-0 small">{{ $audit->checklist->description }}</p>
+                                <small class="text-muted">
+                                    Generated {{ $audit->checklist->generated_at ? $audit->checklist->generated_at->diffForHumans() : 'recently' }}
+                                    by {{ $audit->checklist->generatedBy->name ?? 'Unknown' }}
+                                </small>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <a href="{{ route('checklists.show', $audit->checklist->slug) }}" class="btn btn-sm btn-primary">
+                                    <i class="fas fa-play me-1"></i> Start Checklist
+                                </a>
+                                <a href="{{ route('audits.checklist.edit', $audit->id) }}" class="btn btn-sm btn-outline-warning">
+                                    <i class="fas fa-edit me-1"></i> Edit
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                @else
+                    <div class="alert alert-info border-0 rounded-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="alert-heading fw-semibold mb-1">
+                                    <i class="fas fa-info-circle me-2"></i>No Checklist Generated
+                                </h6>
+                                <p class="mb-0">This audit doesn't have an associated checklist yet. Generate one to start the audit process.</p>
+                            </div>
+                            <a href="{{ route('audits.checklist.create', $audit->id) }}" class="btn btn-primary">
+                                <i class="fas fa-plus me-1"></i> Generate Checklist
+                            </a>
+                        </div>
+                    </div>
+                @endif
 
             </div>
 

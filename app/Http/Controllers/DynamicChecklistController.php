@@ -8,6 +8,8 @@ use App\Models\ChecklistItem;
 use App\Models\AuditChecklist;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class DynamicChecklistController extends Controller
 {
@@ -16,6 +18,13 @@ class DynamicChecklistController extends Controller
      */
     public function create(Audit $audit)
     {
+        // Check if audit already has a checklist
+        $existingChecklist = $audit->checklist;
+        if ($existingChecklist) {
+            return redirect()->route('audits.checklist.edit', $audit->id)
+                ->with('info', 'This audit already has a checklist. You can edit it here.');
+        }
+
         return view('audits.dynamic_checklist_form', compact('audit'));
     }
 
@@ -24,38 +33,51 @@ class DynamicChecklistController extends Controller
      */
     public function store(Request $request, Audit $audit)
     {
-        $request->validate([
+        // Enhanced validation
+        $validated = $request->validate([
+            'checklist_title' => 'required|string|max:255',
+            'checklist_description' => 'nullable|string|max:1000',
             'sections' => 'required|array|min:1',
             'sections.*.name' => 'required|string|max:255',
+            'sections.*.description' => 'nullable|string|max:500',
             'sections.*.questions' => 'required|array|min:1',
             'sections.*.questions.*.text' => 'required|string|max:1000',
-            'sections.*.questions.*.rating_type' => 'required|string|in:scale_1_5,scale_1_10,yes_no,pass_fail',
-'sections.*.questions.*.rating_value' => 'nullable|integer|min:1|max:10',
+            'sections.*.questions.*.rating_type' => 'required|string|in:scale_1_5,scale_1_7,scale_1_10,yes_no,pass_fail',
+            'sections.*.questions.*.notes' => 'nullable|string|max:500',
+        ], [
+            'sections.required' => 'You must add at least one section.',
+            'sections.*.name.required' => 'Each section must have a name.',
+            'sections.*.questions.required' => 'Each section must have at least one question.',
+            'sections.*.questions.*.text.required' => 'Each question must have text.',
+            'sections.*.questions.*.rating_type.required' => 'Each question must have a rating type.',
         ]);
 
         try {
             DB::beginTransaction();
 
-            // Create the checklist with the same name as the audit
+            // Create the checklist
             $checklist = Checklist::create([
-                'slug' => 'audit-' . $audit->id . '-checklist',
-                'title' => $audit->name,
-                'description' => 'Dynamic checklist generated for audit: ' . $audit->name,
+                'slug' => Str::slug($validated['checklist_title']) . '-' . $audit->id . '-' . time(),
+                'title' => $validated['checklist_title'],
+                'description' => $validated['checklist_description'] ?? 'Dynamic checklist generated for audit: ' . $audit->audit_name,
                 'is_template' => false,
                 'audit_id' => $audit->id,
+                'generated_by' => auth()->id(),
+                'generated_at' => now(),
             ]);
 
             // Create checklist items from user input
-            $order = 1;
-            foreach ($request->sections as $sectionData) {
+            $displayOrder = 1;
+            foreach ($validated['sections'] as $sectionData) {
                 foreach ($sectionData['questions'] as $questionData) {
-    ChecklistItem::create([
-    'checklist_id' => $checklist->id,
-    'section' => $sectionData['name'],
-    'question_text' => $questionData['text'],
-    'rating_type' => $questionData['rating_type'] ?? 'scale_1_5',
-    'rating_value' => $questionData['rating_value'] ?? null,
-    'rating_notes' => $questionData['rating_notes'] ?? null,
+                    ChecklistItem::create([
+                        'checklist_id' => $checklist->id,
+                        'section' => $sectionData['name'],
+                        'question_text' => $questionData['text'],
+                        'rating_type' => $questionData['rating_type'],
+                        'rating_notes' => $questionData['notes'] ?? null,
+                        'display_order' => $displayOrder++,
+                        'is_placeholder' => false,
                     ]);
                 }
             }
@@ -70,12 +92,30 @@ class DynamicChecklistController extends Controller
 
             DB::commit();
 
+            Log::info('Dynamic checklist created successfully', [
+                'audit_id' => $audit->id,
+                'checklist_id' => $checklist->id,
+                'user_id' => auth()->id(),
+                'sections_count' => count($validated['sections']),
+                'total_questions' => collect($validated['sections'])->sum(fn($section) => count($section['questions']))
+            ]);
+
             return redirect()->route('checklists.index')
-                ->with('success', 'Dynamic checklist successfully created and is now available in your checklist section!');
+                ->with('success', 'Checklist "' . $checklist->title . '" has been successfully created! You can now find it in your checklists and start working on it.');
 
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->with('error', 'Error creating checklist: ' . $e->getMessage());
+            
+            Log::error('Dynamic checklist creation failed', [
+                'audit_id' => $audit->id,
+                'user_id' => auth()->id(),
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            
+            return back()
+                ->with('error', 'Error creating checklist: ' . $e->getMessage())
+                ->withInput();
         }
     }
 
@@ -90,6 +130,7 @@ class DynamicChecklistController extends Controller
                 ->with('info', 'No checklist exists for this audit. Create one now.');
         }
 
+        $checklist->load('items');
         return view('audits.dynamic_checklist_edit', compact('audit', 'checklist'));
     }
 
@@ -103,28 +144,41 @@ class DynamicChecklistController extends Controller
             return back()->with('error', 'No checklist found for this audit.');
         }
 
-        $request->validate([
+        $validated = $request->validate([
+            'checklist_title' => 'required|string|max:255',
+            'checklist_description' => 'nullable|string|max:1000',
             'sections' => 'required|array|min:1',
             'sections.*.name' => 'required|string|max:255',
+            'sections.*.description' => 'nullable|string|max:500',
             'sections.*.questions' => 'required|array|min:1',
             'sections.*.questions.*.text' => 'required|string|max:1000',
+            'sections.*.questions.*.rating_type' => 'required|string|in:scale_1_5,scale_1_7,scale_1_10,yes_no,pass_fail',
+            'sections.*.questions.*.notes' => 'nullable|string|max:500',
         ]);
 
         try {
             DB::beginTransaction();
 
+            // Update checklist basic info
+            $checklist->update([
+                'title' => $validated['checklist_title'],
+                'description' => $validated['checklist_description'] ?? $checklist->description,
+            ]);
+
             // Delete existing items
             $checklist->items()->delete();
 
             // Create new items
-            $order = 1;
-            foreach ($request->sections as $sectionData) {
+            $displayOrder = 1;
+            foreach ($validated['sections'] as $sectionData) {
                 foreach ($sectionData['questions'] as $questionData) {
                     ChecklistItem::create([
                         'checklist_id' => $checklist->id,
                         'section' => $sectionData['name'],
                         'question_text' => $questionData['text'],
-                        'display_order' => $order++,
+                        'rating_type' => $questionData['rating_type'],
+                        'rating_notes' => $questionData['notes'] ?? null,
+                        'display_order' => $displayOrder++,
                         'is_placeholder' => false,
                     ]);
                 }
@@ -132,12 +186,28 @@ class DynamicChecklistController extends Controller
 
             DB::commit();
 
-            return redirect()->route('audits.show', $audit->id)
-                ->with('success', 'Checklist successfully updated!');
+            Log::info('Dynamic checklist updated successfully', [
+                'audit_id' => $audit->id,
+                'checklist_id' => $checklist->id,
+                'user_id' => auth()->id(),
+            ]);
+
+            return redirect()->route('checklists.index')
+                ->with('success', 'Checklist "' . $checklist->title . '" has been successfully updated!');
 
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->with('error', 'Error updating checklist: ' . $e->getMessage());
+            
+            Log::error('Dynamic checklist update failed', [
+                'audit_id' => $audit->id,
+                'checklist_id' => $checklist->id,
+                'user_id' => auth()->id(),
+                'error' => $e->getMessage()
+            ]);
+            
+            return back()
+                ->with('error', 'Error updating checklist: ' . $e->getMessage())
+                ->withInput();
         }
     }
 }
