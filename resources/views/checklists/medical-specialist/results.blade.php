@@ -13,6 +13,7 @@
                 <div class="card-body">
                     <div class="mb-4">
                         <p><strong>Submitted by:</strong> {{ $submission->user->name ?? 'N/A' }}</p>
+                        <p><strong>Program:</strong> {{ $submission->program->name ?? 'N/A' }}</p>
                         <p><strong>Submission Date:</strong> 
                             @if ($submission->created_at)
                                 {{ $submission->created_at->timezone('Africa/Nairobi')->format('l, M d, Y \a\t g:i A') }}

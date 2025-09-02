@@ -14,7 +14,7 @@ class AddProgramIdToChecklistSubmissionsTable extends Migration
     public function up()
     {
         Schema::table('checklist_submissions', function (Blueprint $table) {
-            //
+            $table->foreignId('program_id')->nullable()->constrained()->onDelete('set null');
         });
     }
 
@@ -26,7 +26,8 @@ class AddProgramIdToChecklistSubmissionsTable extends Migration
     public function down()
     {
         Schema::table('checklist_submissions', function (Blueprint $table) {
-            //
+            $table->dropForeign(['program_id']);
+            $table->dropColumn('program_id');
         });
     }
 }

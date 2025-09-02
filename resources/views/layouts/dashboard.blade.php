@@ -21,17 +21,17 @@
 
     <style>
         :root {
-            --primary: #6d28d9; /* Vibrant purple */
-            --secondary: #14b8a6; /* Teal */
-            --accent: #f97316; /* Bright orange */
-            --text-dark: #1e293b; /* Slate */
-            --text-light: #64748b; /* Cool gray */
-            --sidebar-bg: #1e293b; /* Dark slate */
-            --sidebar-link-hover: #334155; /* Lighter slate */
-            --sidebar-link-active: var(--primary);
-            --content-bg: #f1f5f9; /* Light slate */
-            --border-color: #e2e8f0; /* Light gray */
-            --gradient: linear-gradient(135deg, #6d28d9, #a855f7);
+            --primary: #159ed5; /* New primary blue */
+            --secondary: #c9e4eb; /* New light blue/gray */
+            --accent: #f97316; /* Keep existing accent for now, or ask for a new one */
+            --text-dark: #4d4e52; /* New dark gray */
+            --text-light: #64748b; /* Keep existing text-light for now, or adjust */
+            --sidebar-bg: #4d4e52; /* New dark gray */
+            --sidebar-link-hover: #6a6b6f; /* Calculated lighter shade of new sidebar-bg */
+            --sidebar-link-active: var(--primary); /* Already uses primary */
+            --content-bg: #c9e4eb; /* New light blue/gray */
+            --border-color: #c9e4eb; /* New light blue/gray */
+            --gradient: linear-gradient(135deg, #159ed5, #42b9e8); /* New gradient based on primary */
         }
         * { box-sizing: border-box; }
         body {
@@ -258,7 +258,7 @@
                 @endif
             @endauth
 
-            <a href="#" class="sidebar-link" title="Settings">
+            <a href="{{ route('settings.index') }}" class="sidebar-link {{ request()->is('settings*') ? 'active' : '' }}" title="Settings">
                 <i class="fas fa-cog icon"></i><span class="link-text">Settings</span>
             </a>
         </nav>

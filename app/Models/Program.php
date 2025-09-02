@@ -57,4 +57,17 @@ class Program extends Model
         // Make sure this class name 'ProgramDocument' matches your actual model name
         return $this->hasMany(ProgramDocument::class);
     }
+
+    /**
+     * Defines the relationship to the ChecklistSubmission model.
+     */
+    public function checklistSubmissions(): HasMany
+    {
+        return $this->hasMany(ChecklistSubmission::class);
+    }
+
+    public function getNameAttribute()
+    {
+        return $this->program_name;
+    }
 }

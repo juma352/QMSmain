@@ -54,6 +54,9 @@ class AddMissingColumnsToChecklistProgressTable extends Migration
     public function down()
     {
         Schema::table('checklist_progress', function (Blueprint $table) {
+            // Drop foreign key constraint first
+            $table->dropForeign(['user_id']);
+
             $table->dropColumn([
                 'total_steps',
                 'progress_percentage',

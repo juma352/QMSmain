@@ -14,9 +14,6 @@ class DynamicChecklistSeeder extends Seeder
      */
     public function run(): void
     {
-        // Clear old data from these tables to prevent duplicates when re-seeding
-        DB::table('checklist_items')->delete();
-        DB::table('checklists')->delete();
 
         // Create a template checklist that can be dynamically populated
         $templateChecklist = Checklist::create([

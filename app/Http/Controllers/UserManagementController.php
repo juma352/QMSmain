@@ -42,7 +42,7 @@ class UserManagementController extends Controller
         $validated = $request->validate([
             'staff_id' => ['required', 'exists:staff,id'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
-            'role' => ['required', 'string', Rule::in(['admin', 'user'])],
+            'role' => ['required', 'string', Rule::in(['admin', 'user','HOD','Staff'])],
         ]);
 
         // Find the staff member.
@@ -77,7 +77,7 @@ class UserManagementController extends Controller
     {
         // Validate the incoming request.
         $validated = $request->validate([
-            'role' => ['required', 'string', Rule::in(['admin', 'user'])],
+            'role' => ['required', 'string', Rule::in(['admin', 'user','HOD','Staff'])],
         ]);
 
         // Update the user's role with the validated data.

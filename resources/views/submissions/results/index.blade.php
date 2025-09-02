@@ -32,7 +32,7 @@
                                     <tr>
                                         <th>ID</th>
                                         <th>Checklist</th>
-                                        <th>Department</th>
+                                        <th>Program</th>
                                         <th>Submitted By</th>
                                         <th>Submitted At</th>
                                         <th>Status</th>
@@ -47,7 +47,7 @@
                                         <tr>
                                             <td>{{ $submission->id }}</td>
                                             <td>{{ $submission->checklist->title ?? 'N/A' }}</td>
-                                            <td>{{ $submission->department_name ?? 'N/A' }}</td>
+                                            <td>{{ $submission->program->name ?? 'N/A' }}</td>
                                             <td>{{ $submission->user->name ?? 'Unknown' }}</td>
                                     
                                             <td>

@@ -28,8 +28,8 @@
                                 <dt class="col-sm-5">Checklist:</dt>
                                 <dd class="col-sm-7">{{ $submission->checklist->title ?? 'N/A' }}</dd>
                                 
-                                <dt class="col-sm-5">Department:</dt>
-                                <dd class="col-sm-7">{{ $submission->department_name ?? 'N/A' }}</dd>
+                                <dt class="col-sm-5">Program:</dt>
+                                <dd class="col-sm-7">{{ $submission->program->name ?? 'N/A' }}</dd>
                                 
                                 <dt class="col-sm-5">Submitted By:</dt>
                                 <dd class="col-sm-7">{{ $submission->user->name ?? 'Unknown' }}</dd>

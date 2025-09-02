@@ -14,9 +14,6 @@ class ChecklistSeeder extends Seeder
      */
     public function run(): void
     {
-        // Clear old data from these tables to prevent duplicates when re-seeding
-        DB::table('checklist_items')->delete();
-        DB::table('checklists')->delete();
 
         $checklistsData = [
             'accreditation-compliance' => [
@@ -104,16 +101,23 @@ class ChecklistSeeder extends Seeder
         ];
 
         foreach ($checklistsData as $slug => $data) {
-            $checklist = Checklist::create(['slug' => $slug, 'title' => $data['title']]);
+            $checklist = Checklist::firstOrCreate(
+                ['slug' => $slug],
+                ['title' => $data['title']]
+            );
             $order = 1;
             foreach ($data['items'] as $section => $questions) {
                 foreach ($questions as $question) {
-                    ChecklistItem::create([
-                        'checklist_id' => $checklist->id,
-                        'section' => $section,
-                        'question_text' => $question,
-                        'display_order' => $order++,
-                    ]);
+                    ChecklistItem::firstOrCreate(
+                        [
+                            'checklist_id' => $checklist->id,
+                            'question_text' => $question,
+                        ],
+                        [
+                            'section' => $section,
+                            'display_order' => $order++,
+                        ]
+                    );
                 }
             }
         }

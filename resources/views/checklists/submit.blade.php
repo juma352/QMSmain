@@ -26,13 +26,14 @@
                     <div class="col-md-6">
                         <h5>Audit Details</h5>
                         <p><strong>Audit Name:</strong> {{ $auditChecklist->audit->audit_name }}</p>
-                        <p><strong>Department:</strong> 
-                            <input type="text" 
-                                   name="department_name" 
-                                   class="form-control" 
-                                   value=""
-                                   placeholder="Enter department name (e.g., HR, Finance, IT, etc.)"
-                                   required>                        </p>
+                        <p><strong>Program:</strong>
+                            <select name="program_id" class="form-control" required>
+                                <option value="">Select a Program</option>
+                                @foreach($programs as $program)
+                                    <option value="{{ $program->id }}">{{ trim($program->program_name) }}</option>
+                                @endforeach
+                            </select>
+                        </p>
                         <p><strong>Progress:</strong> {{ $auditChecklist->progress_percentage }}%</p>
                     </div>
                 </div>

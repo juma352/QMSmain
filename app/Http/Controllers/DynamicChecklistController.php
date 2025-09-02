@@ -344,7 +344,7 @@ public function update(Request $request, $id)
         ]);
 
         $validated = $request->validate([
-            'department_name' => 'required|string|max:255',
+            'program_id' => 'required|exists:programs,id',
             'items' => 'required|array',
             'items.*.rating' => 'required|string',
             'items.*.notes' => 'nullable|string|max:1000',
@@ -366,7 +366,7 @@ public function update(Request $request, $id)
             $submission = ChecklistSubmission::create([
                 'checklist_id' => $id,
                 'user_id' => auth()->id(),
-                'department_name' => $validated['department_name'] ?? null,
+                'program_id' => $validated['program_id'],
                 'status' => 'submitted',
                 'submitted_at' => now()
             ]);
@@ -429,7 +429,7 @@ public function update(Request $request, $id)
      */
     public function resultsIndex()
     {
-        $submissions = \App\Models\ChecklistSubmission::with(['checklist', 'user'])
+        $submissions = \App\Models\ChecklistSubmission::with(['checklist', 'user', 'program'])
             ->latest()
             ->paginate(15);
 
@@ -441,7 +441,7 @@ public function update(Request $request, $id)
      */
 public function resultsShow(\App\Models\ChecklistSubmission $submission)
 {
-    $submission->load(['checklist', 'user']);
+    $submission->load(['checklist', 'user', 'program']);
 
     $isMedical = $submission->checklist->type === 'medical_specialist';
 

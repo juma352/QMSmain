@@ -93,6 +93,7 @@ Route::middleware('auth')->group(function () {
     Route::resource('standards', StandardController::class);
     Route::resource('staff', StaffController::class);
     Route::resource('checklists', ChecklistController::class);
+    Route::resource('settings', \App\Http\Controllers\SettingsController::class);
 
     // Expanded CQI Project Routes for clarity.
     // This group defines all routes under the '/cqi-projects' URL.

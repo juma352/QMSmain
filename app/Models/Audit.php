@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Audit extends Model
 {
@@ -46,7 +47,7 @@ class Audit extends Model
     /**
      * Get the standard associated with the audit.
      */
-    public function standard(): HasOne
+    public function standard(): BelongsTo
     {
         return $this->belongsTo(Standard::class);
     }

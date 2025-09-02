@@ -101,4 +101,12 @@ class User extends Authenticatable
         
         return $password;
     }
+
+    /**
+     * Get the settings for the user.
+     */
+    public function settings()
+    {
+        return $this->hasMany(Setting::class);
+    }
 }

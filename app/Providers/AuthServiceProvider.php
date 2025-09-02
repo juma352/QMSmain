@@ -13,7 +13,11 @@ class AuthServiceProvider extends ServiceProvider
      * @var array<class-string, class-string>
      */
     protected $policies = [
-        'App\Models\ChecklistSubmission' => 'App\Policies\ChecklistSubmissionPolicy',
+                        'App\Models\ChecklistSubmission' => 'App\Policies\ChecklistSubmissionPolicy',
+        'App\Models\Setting' => 'App\Policies\SettingPolicy',
+        'App\Models\Audit' => 'App\Policies\AuditPolicy',
+
+
     ];
 
     /**

@@ -5,15 +5,15 @@
 @section('content')
     <style>
         :root {
-            --primary-color: #4f46e5;
-            --success-color: #10b981;
-            --gray-50: #f8fafc;
-            --gray-100: #f1f5f9;
-            --gray-200: #e2e8f0;
-            --gray-500: #64748b;
-            --gray-700: #334155;
-            --gray-800: #1e293b;
-            --gray-900: #111827;
+            --primary-color: #159ed5; /* New primary blue */
+            --success-color: #10b981; /* Keep existing */
+            --gray-50: #f8fafc; /* Keep as very light, close to white */
+            --gray-100: #c9e4eb; /* New light blue/gray */
+            --gray-200: #a8d2e0; /* Slightly darker shade of #c9e4eb */
+            --gray-500: #6d7075; /* Mid-range gray, derived from #4d4e52 */
+            --gray-700: #4d4e52; /* New dark gray */
+            --gray-800: #3a3b3e; /* Slightly darker shade of #4d4e52 */
+            --gray-900: #2a2b2d; /* Even darker shade of #4d4e52 */
         }
 
         /* --- HEADER --- */
@@ -29,11 +29,11 @@
         }
 
         /* --- MORE VIBRANT GRADIENT BACKGROUNDS --- */
-        .bg-gradient-1 { background-image: linear-gradient(135deg, #818cf8 0%, #6366f1 100%); } /* Indigo/Violet */
-        .bg-gradient-2 { background-image: linear-gradient(135deg, #22d3ee 0%, #0e7490 100%); } /* Bright Cyan/Teal */
-        .bg-gradient-3 { background-image: linear-gradient(135deg, #a3e635 0%, #4d7c0f 100%); } /* Vibrant Lime/Green */
-        .bg-gradient-4 { background-image: linear-gradient(135deg, #fb923c 0%, #f97316 100%); } /* Bright Orange */
-        .bg-gradient-5 { background-image: linear-gradient(135deg, #f472b6 0%, #db2777 100%); } /* Energetic Pink/Rose */
+        .bg-gradient-1 { background-image: linear-gradient(135deg, #159ed5 0%, #42b9e8 100%); } /* Primary blue gradient */
+        .bg-gradient-2 { background-image: linear-gradient(135deg, #c9e4eb 0%, #a8d2e0 100%); } /* Secondary light blue gradient */
+        .bg-gradient-3 { background-image: linear-gradient(135deg, #4d4e52 0%, #6d7075 100%); } /* Dark gray gradient */
+        .bg-gradient-4 { background-image: linear-gradient(135deg, #159ed5 0%, #c9e4eb 100%); } /* Primary to secondary gradient */
+        .bg-gradient-5 { background-image: linear-gradient(135deg, #4d4e52 0%, #159ed5 100%); } /* Dark gray to primary gradient */
 
 
         /* --- STATS CONTAINER --- */

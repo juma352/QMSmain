@@ -43,7 +43,6 @@ class MedicalSpecialistChecklistController extends Controller
                 'checklist_id' => $checklist->id,
                 'user_id' => Auth::id(),
                 'status' => 'draft',
-                'department_name' => 'Medical Specialist Training'
             ]);
 
             $progress = ChecklistProgress::create([
@@ -278,9 +277,13 @@ class MedicalSpecialistChecklistController extends Controller
 
         try {
             DB::transaction(function () use ($submission, $progress) {
+                // Retrieve program_id from draft_data
+                $programId = $progress->draft_data[1]['programs'] ?? null;
+
                 $submission->update([
                     'status' => 'submitted',
                     'submitted_at' => now(),
+                    'program_id' => $programId,
                 ]);
 
                 $progress->update(['is_draft' => false]);
@@ -403,7 +406,7 @@ class MedicalSpecialistChecklistController extends Controller
                 $newSubmission->submitted_at = null;
 
                 $newProgram = Program::find($newProgramId);
-                $newSubmission->department_name = $newProgram->program_name;
+                $newSubmission->program_id = $newProgramId;
 
                 if ($originalProgramId == $newProgramId) {
                     $newSubmission->department_name .= ' (Duplicate ' . now()->format('Y-m-d H:i:s') . ')';
@@ -453,7 +456,7 @@ class MedicalSpecialistChecklistController extends Controller
 
         $submissions = ChecklistSubmission::whereHas('checklist', function ($query) {
             $query->where('type', 'medical_specialist');
-        })->with(['checklist', 'user'])->latest()->paginate(15);
+        })->with(['checklist', 'user', 'program'])->latest()->paginate(15);
 
         return view('submissions.medical_specialist_results.index', compact('submissions'));
     }

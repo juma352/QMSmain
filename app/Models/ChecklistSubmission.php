@@ -17,7 +17,7 @@ class ChecklistSubmission extends Model
      *
      * @var array<int, string>
      */
-    protected $fillable = ['checklist_id', 'user_id', 'department_name', 'status', 'submitted_at'];
+    protected $fillable = ['checklist_id', 'user_id', 'program_id', 'status', 'submitted_at'];
 
     /**
      * Defines the relationship that a Submission belongs to a single Checklist.
@@ -50,6 +50,14 @@ class ChecklistSubmission extends Model
     public function progress(): HasOne
     {
         return $this->hasOne(ChecklistProgress::class);
+    }
+
+    /**
+     * Defines the relationship that a Submission belongs to a single Program.
+     */
+    public function program(): BelongsTo
+    {
+        return $this->belongsTo(Program::class);
     }
 
     /**
