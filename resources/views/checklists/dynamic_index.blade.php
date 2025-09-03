@@ -24,11 +24,6 @@
                             <h4 class="card-title">Generated  Checklists</h4>
                             <p class="text-muted">Manage and complete checklists generated from your audits</p>
                         </div>
-                        <div>
-                            <a href="{{ route('audits.create') }}" class="btn btn-primary">
-                                <i class="fas fa-plus"></i> Create New Checklist
-                            </a>
-                        </div>
                     </div>
                 </div>
                 <div class="card-body">
