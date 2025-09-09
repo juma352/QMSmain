@@ -37,7 +37,7 @@
         body {
             margin: 0;
             font-family: 'Inter', sans-serif;
-            background-color: var(--content-bg);
+            background-color: #ffffff;
             color: var(--text-dark);
             font-size: 15px;
             font-weight: 400;

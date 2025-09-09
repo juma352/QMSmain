@@ -8,15 +8,6 @@
         <h2 class="h5 mb-0 fw-semibold">Create New User</h2>
     </div>
     <div class="card-body p-4">
-        @if ($errors->any())
-            <div class="alert alert-danger">
-                <ul>
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
         <form method="POST" action="{{ route('users.store') }}">
             @csrf
 
@@ -25,7 +16,7 @@
                 <select id="staff_id" name="staff_id" class="form-select" required>
                     <option value="" disabled selected>Select a staff member</option>
                     @foreach ($staff as $staffMember)
-                        <option value="{{ $staffMember->id }}">{{ $staffMember->first_name }} {{ $staffMember->last_name }} ({{ $staffMember->email }})</option>
+                        <option value="{{ $staffMember->id }}">{{ $staffMember->name }} ({{ $staffMember->email }})</option>
                     @endforeach
                 </select>
             </div>
@@ -45,8 +36,7 @@
                 <select name="role" id="role" class="form-select" required>
                     <option value="user" selected>User</option>
                     <option value="admin">Admin</option>
-                    <option value="Staff">Staff</option>
-                    <option value="HOD">HOD</option>
+                    
                 </select>
             </div>
 

@@ -9,7 +9,7 @@
             --success-color: #10b981; /* Keep existing */
             --gray-50: #f8fafc; /* Keep as very light, close to white */
             --gray-100: #c9e4eb; /* New light blue/gray */
-            --gray-200: #a8d2e0; /* Slightly darker shade of #c9e4eb */
+            --gray-200: #ffffff; /* Slightly darker shade of #c9e4eb */
             --gray-500: #6d7075; /* Mid-range gray, derived from #4d4e52 */
             --gray-700: #4d4e52; /* New dark gray */
             --gray-800: #3a3b3e; /* Slightly darker shade of #4d4e52 */
@@ -129,6 +129,7 @@
         }
     </style>
 
+    <div class="content-wrapper" style="background-color: white; padding: 2rem; border-radius: 16px;">
     <div class="dashboard-header">
         <h1>{{ $greeting }}, <span style="color: var(--primary-color);">{{ $userName }}</span>!</h1>
         <p>Your quality management overview for today, {{ \Carbon\Carbon::now()->format('F j, Y') }}.</p>
@@ -143,10 +144,16 @@
 
     <div class="stats-container">
         @php
-            $gradientClasses = ['bg-gradient-1', 'bg-gradient-2', 'bg-gradient-3', 'bg-gradient-4', 'bg-gradient-5'];
+            $totalCards = count($topRowCards) + 1; // Add 1 for the extra card
         @endphp
         @foreach ($topRowCards as $widget)
-            <div class="stat-card {{ $gradientClasses[$loop->index % count($gradientClasses)] }}">
+            @php
+                $cardClass = 'bg-gradient-3'; // Default to grey
+                if ($loop->first || $loop->index == $totalCards - 2) { // The second to last card in the loop
+                    $cardClass = 'bg-gradient-1'; // Blue for first and what will be the second to last
+                }
+            @endphp
+            <div class="stat-card {{ $cardClass }}">
                 <div class="stat-card-content d-flex flex-column justify-content-between h-100">
                     <div class="d-flex justify-content-between align-items-start">
                         <i class="fas fa-{{ $widget['icon'] }} icon"></i>
@@ -170,6 +177,7 @@
             </div>
         </div>
     </div>
+</div>
 
     <div class="row mt-4">
         <div class="col-12">
