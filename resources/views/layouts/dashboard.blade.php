@@ -218,85 +218,49 @@
             <span x-show="!sidebarOpen" title="Education QMS">QMS</span>
         </div>
         <nav class="sidebar-nav">
-            {{-- Dashboard - Always visible --}}
             <a href="{{ route('dashboard') }}" class="sidebar-link {{ request()->is('dashboard*') ? 'active' : '' }}" title="Dashboard">
                 <i class="fas fa-home icon"></i><span class="link-text">Dashboard</span>
             </a>
-
-            {{-- Programs Hub - Admin and HOD only --}}
-            @can('view-internal-audits')
             <a href="{{ route('programs.index') }}" class="sidebar-link {{ request()->is('programs*') ? 'active' : '' }}" title="Programs">
                 <i class="fas fa-book icon"></i><span class="link-text">Programs Hub</span>
             </a>
-            @endcan
-
-            {{-- Staff Management - Accessible by all authenticated users --}}
             <a href="{{ route('staff.index') }}" class="sidebar-link {{ request()->is('staff*') ? 'active' : '' }}" title="Education Staff">
                 <i class="fas fa-user-tie icon"></i><span class="link-text">Education Staff</span>
             </a>
-
-            {{-- Standards - Admin and HOD only --}}
-            @can('view-internal-audits')
             <a href="{{ route('standards.index') }}" class="sidebar-link {{ request()->is('standards*') ? 'active' : '' }}" title="Standards">
                 <i class="fas fa-file-alt icon"></i><span class="link-text">Standards</span>
             </a>
-            @endcan
-
-            {{-- CQI Projects - Admin and HOD only --}}
-            @can('view-internal-audits')
             <a href="{{ route('cqi_projects.index') }}" class="sidebar-link {{ request()->is('cqi-projects*') ? 'active' : '' }}" title="CQI Projects">
                 <i class="fas fa-chart-line icon"></i><span class="link-text">CQI Projects</span>
             </a>
-            @endcan
-
-            {{-- Internal Audits --}}
-            @can('view-internal-audits')
             <a href="{{ route('audits.index', ['type' => 'Internal']) }}" class="sidebar-link {{ request()->is('audits*') && request('type') == 'Internal' ? 'active' : '' }}" title="Internal Audit">
                 <i class="fas fa-search icon"></i><span class="link-text">Internal Audit</span>
             </a>
-            @endcan
-
-            {{-- External Audits --}}
-            @can('view-external-audits')
             <a href="{{ route('audits.index', ['type' => 'External']) }}" class="sidebar-link {{ request()->is('audits*') && request('type') == 'External' ? 'active' : '' }}" title="External Audits">
                 <i class="fas fa-building icon"></i><span class="link-text">External Audits</span>
             </a>
-            @endcan
-
-            {{-- Checklists --}}
-            @can('view-checklists')
             <a href="{{ route('checklists.dynamic_index') }}" class="sidebar-link {{ request()->is('checklists*') ? 'active' : '' }}" title="Checklists">
                 <i class="fas fa-clipboard icon"></i><span class="link-text">Checklists</span>
             </a>
-            @endcan
-
-            {{-- Submissions --}}
-            @can('view-submissions')
             <a href="{{ route('submissions.menu') }}" class="sidebar-link {{ request()->is('submissions*') ? 'active' : '' }}" title="My Submissions">
                 <i class="fas fa-clipboard-check icon"></i><span class="link-text">My Submissions</span>
             </a>
-            @endcan
   
-            {{-- Reports --}}
-            @can('view-reports')
             <a href="{{ route('reports.index') }}" class="sidebar-link {{ request()->is('reports*') ? 'active' : '' }}" title="Reports">
                 <i class="fas fa-chart-pie icon"></i><span class="link-text">Reports</span>
             </a>
-            @endcan
 
-            {{-- User Management - Admin only --}}
-            @can('manage-settings')
-            <a href="{{ route('users.index') }}" class="sidebar-link {{ request()->is('users*') ? 'active' : '' }}" title="Users">
-                <i class="fas fa-users-cog icon"></i><span class="link-text">Users</span>
-            </a>
-            @endcan
+            @auth
+                @if(Auth::user()->role === 'admin')
+                    <a href="{{ route('users.index') }}" class="sidebar-link {{ request()->is('users*') ? 'active' : '' }}" title="Users">
+                        <i class="fas fa-users-cog icon"></i><span class="link-text">Users</span>
+                    </a>
+                @endif
+            @endauth
 
-            {{-- Settings - Admin only --}}
-            @can('manage-settings')
             <a href="{{ route('settings.index') }}" class="sidebar-link {{ request()->is('settings*') ? 'active' : '' }}" title="Settings">
                 <i class="fas fa-cog icon"></i><span class="link-text">Settings</span>
             </a>
-            @endcan
         </nav>
         <div class="sidebar-logout">
             <form method="POST" action="{{ route('logout') }}">

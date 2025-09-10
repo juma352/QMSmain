@@ -34,58 +34,6 @@ use App\Models\User;
 // The root URL of the site will redirect to the login page.
 Route::get('/', fn () => redirect()->route('login'));
 
-// Protected routes that require authentication and specific permissions
-Route::middleware(['auth'])->group(function () {
-    // Internal Audits
-    Route::prefix('internal-audits')->group(function () {
-        Route::get('/', [AuditController::class, 'index'])->middleware('permission:view-internal-audits');
-        Route::get('/create', [AuditController::class, 'create'])->middleware('permission:create-internal-audit');
-        Route::post('/', [AuditController::class, 'store'])->middleware('permission:create-internal-audit');
-        Route::get('/{audit}/edit', [AuditController::class, 'edit'])->middleware('permission:edit-internal-audit');
-        Route::put('/{audit}', [AuditController::class, 'update'])->middleware('permission:edit-internal-audit');
-    });
-
-    // External Audits
-    Route::prefix('external-audits')->group(function () {
-        Route::get('/', [AuditController::class, 'indexExternal'])->middleware('permission:view-external-audits');
-        Route::get('/create', [AuditController::class, 'createExternal'])->middleware('permission:create-external-audit');
-        Route::post('/', [AuditController::class, 'storeExternal'])->middleware('permission:create-external-audit');
-        Route::get('/{audit}/edit', [AuditController::class, 'editExternal'])->middleware('permission:edit-external-audit');
-        Route::put('/{audit}', [AuditController::class, 'updateExternal'])->middleware('permission:edit-external-audit');
-    });
-
-    // Checklists
-    Route::prefix('checklists')->group(function () {
-        Route::get('/', [ChecklistController::class, 'index'])->middleware('permission:view-checklists');
-        Route::get('/create', [ChecklistController::class, 'create'])->middleware('permission:create-checklist');
-        Route::post('/', [ChecklistController::class, 'store'])->middleware('permission:create-checklist');
-        Route::get('/{checklist}/edit', [ChecklistController::class, 'edit'])->middleware('permission:edit-checklist');
-        Route::put('/{checklist}', [ChecklistController::class, 'update'])->middleware('permission:edit-checklist');
-    });
-
-    // Submissions
-    Route::prefix('submissions')->group(function () {
-        Route::get('/', [ChecklistSubmissionController::class, 'index'])->middleware('permission:view-submissions');
-        Route::get('/create', [ChecklistSubmissionController::class, 'create'])->middleware('permission:create-submission');
-        Route::post('/', [ChecklistSubmissionController::class, 'store'])->middleware('permission:create-submission');
-        Route::get('/{submission}/edit', [ChecklistSubmissionController::class, 'edit'])->middleware('permission:edit-own-submission');
-        Route::put('/{submission}', [ChecklistSubmissionController::class, 'update'])->middleware('permission:edit-own-submission');
-    });
-
-    // Reports
-    Route::prefix('reports')->group(function () {
-        Route::get('/', [ReportController::class, 'index'])->middleware('permission:view-reports');
-        Route::get('/generate', [ReportController::class, 'generate'])->middleware('permission:generate-reports');
-        Route::post('/generate', [ReportController::class, 'store'])->middleware('permission:generate-reports');
-    });
-
-    // Settings
-    Route::prefix('settings')->group(function () {
-        Route::get('/', [SettingController::class, 'index'])->middleware('permission:manage-settings');
-        Route::put('/', [SettingController::class, 'update'])->middleware('permission:manage-settings');
-    });
-});
-
 // Define the routes for displaying the login and registration forms.
 // Naming the login route 'login' is crucial, as this is the default name
 // Laravel's authentication middleware looks for when it needs to redirect an unauthenticated user.
@@ -115,8 +63,9 @@ Route::get('/otp', [OtpController::class, 'showOtpForm'])->name('otp.form');
 Route::post('/otp', [OtpController::class, 'verifyOtp'])->name('otp.verify');
 
 // Password reset routes
-Route::get('/password/reset', [OtpController::class, 'showPasswordResetForm'])->name('password.reset.form')->middleware('auth');
-Route::post('/password/reset', [OtpController::class, 'resetPassword'])->name('password.reset')->middleware('auth');
+Route::get('/password/reset', [OtpController::class, 'showPasswordResetForm'])->name('password.reset.form');
+Route::post('/password/reset', [OtpController::class, 'resetPassword'])->name('password.reset');
+
 
 
 // --- AUTHENTICATED APPLICATION ROUTES ---

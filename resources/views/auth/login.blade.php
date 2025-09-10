@@ -40,7 +40,7 @@
 
         body {
             font-family: 'Inter', sans-serif;
-            background-image: linear-gradient(rgba(17, 24, 39, 0.7), rgba(17, 24, 39, 0.7)), url('{{ asset('images/bg_1.jpg') }}');
+            background-image: linear-gradient(rgba(17, 24, 39, 0.7), rgba(17, 24, 39, 0.7)), url('{{ asset('images/KH image.jpg') }}');
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
@@ -324,10 +324,10 @@
                         <input type="checkbox" name="remember" id="remember" style="accent-color: var(--primary-color);">
                         <label for="remember">Remember me</label>
                     </div>
-                    <div>
+                    {{-- <div>
                         <a href="{{ route('otp.form') }}" style="font-size: 0.9rem; color: var(--text-dark); font-weight: 500; text-decoration: none;">Set your password</a>
                         <a href="#" style="font-size: 0.9rem; color: var(--text-dark); font-weight: 500; text-decoration: none;">Forgot password?</a>
-                    </div>
+                    </div> --}}
                 </div>
 
                 <div class="form-actions">
@@ -336,21 +336,20 @@
             </form>
         </main>
 
-        <section class="public-resources">
+        {{-- <section class="public-resources">
              <h3>Public Resources</h3>
              <nav>
                 <a href="#"><i class="fas fa-file-alt"></i>Public Reports</a>
                 <a href="#"><i class="fas fa-book-open"></i>Knowledge Base</a>
                 <a href="#"><i class="fas fa-satellite-dish"></i>System Status</a>
              </nav>
-        </section>
+        </section> --}}
     </div>
 
     <footer class="page-footer">
         <nav>
-            <a href="#">Help Center</a>
-            <a href="#">Privacy Policy</a>
-            <a href="#">Terms of Service</a>
+            <a href="{{ route('otp.form') }}" style="font-size: 0.9rem; color: var(--text-on-dark-bg); font-weight: 500; text-decoration: none;">Set your password</a>
+            <a href="{{route('password.reset.form')}}" style="font-size: 0.9rem; color: var(--text-on-dark-bg); font-weight: 500; text-decoration: none;">Forgot password?</a>
         </nav>
     </footer>
 

@@ -34,10 +34,6 @@ class Handler extends ExceptionHandler
      */
     public function register()
     {
-        $this->renderable(function (\Illuminate\Auth\Access\AuthorizationException $e, $request) {
-            return response()->view('errors.403', [], 403);
-        });
-
         $this->reportable(function (Throwable $e) {
             //
         });
