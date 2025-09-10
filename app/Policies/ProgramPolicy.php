@@ -16,32 +16,33 @@ class ProgramPolicy
      * @param  \App\Models\User  $user
      * @return \Illuminate\Auth\Access\Response|bool
      */
+    protected $permissionService;
+
+    public function __construct(\App\Services\PermissionService $permissionService)
+    {
+        $this->permissionService = $permissionService;
+    }
+
+    public function before(User $user, $ability)
+    {
+        if ($user->role === 'admin') {
+            return true;
+        }
+    }
+
     public function viewAny(User $user)
     {
-        //
+        return $this->permissionService->can($user, 'programs', 'view');
     }
 
-    /**
-     * Determine whether the user can view the model.
-     *
-     * @param  \App\Models\User  $user
-     * @param  \App\Models\Program  $program
-     * @return \Illuminate\Auth\Access\Response|bool
-     */
     public function view(User $user, Program $program)
     {
-        //
+        return $this->permissionService->can($user, 'programs', 'view');
     }
 
-    /**
-     * Determine whether the user can create models.
-     *
-     * @param  \App\Models\User  $user
-     * @return \Illuminate\Auth\Access\Response|bool
-     */
     public function create(User $user)
     {
-        //
+        return $this->permissionService->can($user, 'programs', 'create');
     }
 
     /**
@@ -53,19 +54,12 @@ class ProgramPolicy
      */
     public function update(User $user, Program $program)
     {
-        //
+        return $this->permissionService->can($user, 'programs', 'edit');
     }
 
-    /**
-     * Determine whether the user can delete the model.
-     *
-     * @param  \App\Models\User  $user
-     * @param  \App\Models\Program  $program
-     * @return \Illuminate\Auth\Access\Response|bool
-     */
     public function delete(User $user, Program $program)
     {
-        //
+        return $this->permissionService->can($user, 'programs', 'delete');
     }
 
     /**

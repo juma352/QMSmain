@@ -24,6 +24,8 @@ class User extends Authenticatable
         'password_changed_at',
         'temporary_password',
         'password_reset_required',
+        'otp',
+        'otp_expires_at',
     ];
 
     /**

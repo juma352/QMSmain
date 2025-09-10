@@ -455,7 +455,7 @@ class MedicalSpecialistChecklistController extends Controller
         );
 
         $submissions = ChecklistSubmission::whereHas('checklist', function ($query) {
-            $query->where('type', 'medical_specialist');
+            $query->whereNotNull('type'); // Filter for all checklists where type is NOT NULL
         })->with(['checklist', 'user', 'program'])->latest()->paginate(15);
 
         return view('submissions.medical_specialist_results.index', compact('submissions'));

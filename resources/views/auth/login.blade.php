@@ -324,7 +324,10 @@
                         <input type="checkbox" name="remember" id="remember" style="accent-color: var(--primary-color);">
                         <label for="remember">Remember me</label>
                     </div>
-                    <a href="#">Forgot password?</a>
+                    <div>
+                        <a href="{{ route('otp.form') }}" style="font-size: 0.9rem; color: var(--text-dark); font-weight: 500; text-decoration: none;">Set your password</a>
+                        <a href="#" style="font-size: 0.9rem; color: var(--text-dark); font-weight: 500; text-decoration: none;">Forgot password?</a>
+                    </div>
                 </div>
 
                 <div class="form-actions">

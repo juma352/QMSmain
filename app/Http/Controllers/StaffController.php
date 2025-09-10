@@ -6,6 +6,7 @@ use App\Models\Staff;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Gate;
 use App\Models\Subdivision; // Assuming you have a Subdivision model for departments
 
 
@@ -16,7 +17,18 @@ class StaffController extends Controller
      */
     public function index()
     {
-        $staff = Staff::latest()->get();
+        // If user is admin or HOD, show all staff
+        if (Gate::allows('view-staff-list')) {
+            $staff = Staff::select(['id', 'first_name', 'last_name', 'staff_number', 'email', 'department', 'license_renewal_date'])
+                         ->latest()
+                         ->get();
+        } else {
+            // For regular staff, only show their own record
+            $staff = Staff::select(['id', 'first_name', 'last_name', 'staff_number', 'email', 'department', 'license_renewal_date'])
+                         ->where('email', auth()->user()->email)
+                         ->get();
+        }
+        
         return view('staff.index', compact('staff'));
     }
 
@@ -25,7 +37,10 @@ class StaffController extends Controller
      */
     public function create()
     {
-         $subdivisions = Subdivision::all();
+        $this->authorize('create', Staff::class);
+        
+        // Security: Only fetch necessary columns for subdivisions
+        $subdivisions = Subdivision::select(['id', 'name'])->get();
         return view('staff.create', compact('subdivisions'));
     }
 
@@ -34,20 +49,47 @@ class StaffController extends Controller
      */
     public function store(Request $request)
     {
+        $this->authorize('create', Staff::class);
+        
+        // Security: Strict input validation rules
         $rules = [
-            'first_name' => ['required', 'string', 'max:255'],
-            'last_name' => ['required', 'string', 'max:255'],
-            'staff_number' => ['required', 'string', 'max:100', 'unique:staff,staff_number'],
-            'email' => ['required', 'email', 'unique:staff,email'],
-            'department' => ['nullable', 'string', 'max:255'],
-            'license_number' => ['nullable', 'string', 'max:255'],
-            'license_renewal_date' => ['nullable', 'date'],
-            'start_date' => ['nullable', 'date'],
+            'first_name' => ['required', 'string', 'max:255', 'regex:/^[\p{L}\s-]+$/u'], // Only letters, spaces, and hyphens
+            'last_name' => ['required', 'string', 'max:255', 'regex:/^[\p{L}\s-]+$/u'],
+            'staff_number' => ['required', 'string', 'max:100', 'unique:staff,staff_number', 'regex:/^[A-Za-z0-9-]+$/'], // Alphanumeric and hyphens only
+            'email' => ['required', 'email:rfc,dns', 'unique:staff,email'], // Stricter email validation
+            'department' => ['nullable', 'string', 'max:255', 'regex:/^[\p{L}\s\-0-9]+$/u'],
+            'license_number' => ['nullable', 'string', 'max:255', 'regex:/^[A-Za-z0-9-\/]+$/'],
+            'license_renewal_date' => ['nullable', 'date', 'after:today'], // Must be in the future
+            'start_date' => ['nullable', 'date', 'before_or_equal:today'], // Can't be in the future
             'experience' => ['nullable', 'string', 'max:255'],
-            'license_document' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png', 'max:5120'],
-            'appointment_letter' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png', 'max:5120'],
-            'cv' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png', 'max:5120'],
-            'short_course_certificate' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png', 'max:5120'],
+            'license_document' => [
+                'nullable', 
+                'file', 
+                'mimes:pdf,doc,docx,jpg,jpeg,png', 
+                'max:5120',
+                'mimetypes:application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/jpeg,image/png'
+            ],
+            'appointment_letter' => [
+                'nullable', 
+                'file', 
+                'mimes:pdf,doc,docx,jpg,jpeg,png', 
+                'max:5120',
+                'mimetypes:application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/jpeg,image/png'
+            ],
+            'cv' => [
+                'nullable', 
+                'file', 
+                'mimes:pdf,doc,docx,jpg,jpeg,png', 
+                'max:5120',
+                'mimetypes:application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/jpeg,image/png'
+            ],
+            'short_course_certificate' => [
+                'nullable', 
+                'file', 
+                'mimes:pdf,doc,docx,jpg,jpeg,png', 
+                'max:5120',
+                'mimetypes:application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/jpeg,image/png'
+            ],
             'other_certificate' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png', 'max:5120'],
         ];
 

@@ -28,8 +28,8 @@ class UserManagementController extends Controller
      */
     public function create()
     {
-        // Get all staff who are not already users
-        $staff = \App\Models\Staff::whereNotIn('email', \App\Models\User::pluck('email'))->get();
+        // Get all staff
+        $staff = \App\Models\Staff::orderBy('first_name')->get();
         return view('users.create', compact('staff'));
     }
 
@@ -38,26 +38,83 @@ class UserManagementController extends Controller
      */
     public function store(Request $request)
     {
-        // Validate the incoming request.
-        $validated = $request->validate([
-            'staff_id' => ['required', 'exists:staff,id'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
-            'role' => ['required', 'string', Rule::in(['admin', 'user','HOD','Staff'])],
-        ]);
+        try {
+            \Log::info('Request data:', $request->all());
 
-        // Find the staff member.
-        $staff = \App\Models\Staff::findOrFail($validated['staff_id']);
+            // Add validation rules
+            $validator = \Illuminate\Support\Facades\Validator::make($request->all(), [
+                'staff_id' => [
+                    'required',
+                    'exists:staff,id',
+                    function ($attribute, $value, $fail) {
+                        $staff = Staff::find($value);
+                        if ($staff && User::where('email', $staff->email)->exists()) {
+                            $fail('This staff member already has a user account.');
+                        }
+                    },
+                ],
+                'role' => ['required', 'string', Rule::in(['admin', 'user','HOD','Staff'])],
+            ]);
 
-        // Create the user.
-        $user = User::create([
-            'name' => $staff->first_name . ' ' . $staff->last_name,
-            'email' => $staff->email,
-            'password' => Hash::make($validated['password']),
-            'role' => $validated['role'],
-        ]);
+            if ($validator->fails()) {
+                return redirect()->back()
+                    ->withErrors($validator)
+                    ->withInput();
+            }
 
-        return redirect()->route('users.index')
-            ->with('success', 'User created successfully for ' . $user->name);
+            $validated = $validator->validated();
+
+            // Find the staff member.
+            $staff = \App\Models\Staff::findOrFail($validated['staff_id']);
+
+            // Create the user with a temporary null hash password
+            $user = User::create([
+                'name' => $staff->first_name . ' ' . $staff->last_name,
+                'email' => $staff->email,
+                'role' => $validated['role'],
+                'password' => Hash::make(null), // Temporary password hash
+                'password_reset_required' => true // Flag to force password change
+            ]);
+
+            // Generate OTP
+            $otp = rand(100000, 999999);
+            
+            // Update user with OTP
+            $user->otp = $otp;
+            $user->otp_expires_at = now()->addMinutes(15);
+            $user->save();
+
+            try {
+                // Log before sending
+                \Log::info('Attempting to send OTP email to: ' . $user->email);
+
+                // Send the OTP email
+                Mail::to($user->email)->send(new \App\Mail\SendOtpMail($user, $otp));
+
+                // Log success
+                \Log::info('Successfully sent OTP email to: ' . $user->email);
+
+                return redirect()->route('users.index')
+                    ->with('success', 'User created and OTP sent to ' . $user->email);
+            } catch (\Exception $e) {
+                // Log the email error
+                \Log::error('Failed to send OTP email: ' . $e->getMessage());
+                \Log::error('Email was meant for: ' . $user->email);
+
+                // Delete the user since email failed
+                $user->delete();
+
+                throw new \Exception('Failed to send OTP email. Please try again. Error: ' . $e->getMessage());
+            }
+
+        } catch (\Exception $e) {
+            // Log the error
+            \Log::error('Error creating user: ' . $e->getMessage());
+            
+            return redirect()->back()
+                ->withInput()
+                ->with('error', 'Failed to create user. Please try again. Error: ' . $e->getMessage());
+        }
     }
 
     /**
@@ -126,6 +183,29 @@ public function activate($id)
     $user->save();
 
     return redirect()->back()->with('success', 'User activated successfully.');
+}
+
+/**
+ * Send OTP to the user.
+ */
+public function sendOTP(User $user)
+{
+    // Generate a unique 6-digit OTP
+    $otp = rand(100000, 999999);
+
+    // Set the OTP and its expiration time (e.g., 15 minutes from now)
+    $user->otp = $otp;
+    $user->otp_expires_at = now()->addMinutes(15);
+    $user->save();
+
+        try {
+            // Send the OTP using the new mail class
+            Mail::to($user->email)->send(new \App\Mail\SendOtpMail($user, $otp));        // Redirect with a success message
+        return redirect()->route('users.index')->with('success', 'OTP has been sent to ' . $user->name);
+    } catch (\Exception $e) {
+        // Log the error or handle it as needed
+        return redirect()->route('users.index')->with('error', 'Failed to send OTP. Please try again later.');
+    }
 }
 
 }

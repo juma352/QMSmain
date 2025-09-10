@@ -14,15 +14,27 @@ class StandardController extends Controller
      */
     public function index(Request $request)
     {
+        $this->authorize('viewAny', Standard::class);
+
         $query = Standard::query();
 
-        if ($request->has('search') && $request->input('search') != '') {
-            $searchTerm = $request->input('search');
-            $query->where('standard_name', 'like', "%{$searchTerm}%")
-                  ->orWhere('standard_number', 'like', "%{$searchTerm}%");
+        // Security: Validate search input
+        if ($request->has('search')) {
+            $searchTerm = trim($request->input('search'));
+            
+            // Security: Sanitize search input and use parameterized queries
+            if (!empty($searchTerm) && preg_match('/^[a-zA-Z0-9\s-]+$/', $searchTerm)) {
+                $query->where(function($q) use ($searchTerm) {
+                    $q->where('standard_name', 'like', '%' . addcslashes($searchTerm, '%_') . '%')
+                      ->orWhere('standard_number', 'like', '%' . addcslashes($searchTerm, '%_') . '%');
+                });
+            }
         }
 
-        $standards = $query->orderBy('standard_name', 'asc')->paginate(10);
+        // Security: Only fetch necessary columns
+        $standards = $query->select(['id', 'standard_name', 'standard_number', 'created_at'])
+                         ->orderBy('standard_name', 'asc')
+                         ->paginate(10);
 
         return view('standards.index', compact('standards'));
     }
@@ -45,9 +57,23 @@ class StandardController extends Controller
      */
     public function store(Request $request)
     {
+        $this->authorize('create', Standard::class);
+
+        // Security: Strict validation rules
         $rules = [
-            'standard_name' => ['required', 'string', 'max:255'],
-            'standard_number' => ['required', 'string', 'max:100', 'unique:standards,standard_number'],
+            'standard_name' => [
+                'required',
+                'string',
+                'max:255',
+                'regex:/^[\p{L}\p{N}\s\-\.]+$/u' // Letters, numbers, spaces, hyphens, and dots only
+            ],
+            'standard_number' => [
+                'required',
+                'string',
+                'max:100',
+                'unique:standards,standard_number',
+                'regex:/^[A-Za-z0-9\-\.]+$/' // Alphanumeric, hyphens, and dots only
+            ],
             'standard' => ['nullable', 'string'],
             'clause' => ['nullable', 'string', 'max:255'],
             'revision_version' => ['nullable', 'string', 'max:50'],

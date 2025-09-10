@@ -23,8 +23,8 @@
         <div class="col-md-6 mb-4">
             <div class="card h-100 shadow-sm">
                 <div class="card-body d-flex flex-column justify-content-between">
-                    <h5 class="card-title text-success">External Audit Results (Medical Specialist Checklists)</h5>
-                    <p class="card-text">Access results from standardized medical specialist checklists used for external evaluations.</p>
+                    <h5 class="card-title text-success">External Audit Results (Other Checklists)</h5>
+                    <p class="card-text">Access results from all other standardized checklists used for external evaluations, including medical specialist and future checklists.</p>
                     <a href="{{ route('checklists.medical-specialist.results.index') }}" class="btn btn-success mt-3">
                         <i class="fas fa-user-md me-2"></i> View External Audit Results
                     </a>

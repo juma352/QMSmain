@@ -6,9 +6,11 @@
 <div class="card shadow-sm border-0 rounded-3">
     <div class="card-header bg-primary text-white d-flex align-items-center justify-content-between p-3 rounded-top-3">
         <h2 class="h5 mb-0 fw-semibold">Education Staff</h2>
+        @can('manage-staff')
         <a href="{{ route('staff.create') }}" class="btn btn-outline-light btn-sm fw-medium">
             <i class="fas fa-plus-circle me-2"></i>Add New Staff
         </a>
+        @endcan
     </div>
 
     <div class="card-body p-4">
@@ -47,7 +49,11 @@
                             <td>{{ $person->license_renewal_date ? \Carbon\Carbon::parse($person->license_renewal_date)->format('d M, Y') : 'N/A' }}</td>
                             <td class="text-center">
                                 <div class="d-inline-flex gap-2">
-                                    <a href="{{ route('staff.show', $person->id) }}" class="btn btn-outline-info btn-sm" title="View"><i class="fas fa-eye"></i></a>
+                                    @can('view-own-staff-details', $person)
+                                    <a href="{{ route('staff.show', $person->id) }}" class="btn btn-outline-info btn-sm" title="View">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    @endcan
                                     <a href="{{ route('staff.edit', $person->id) }}" class="btn btn-outline-warning btn-sm" title="Edit"><i class="fas fa-pencil-alt"></i></a>
                                     <form action="{{ route('staff.destroy', $person->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this staff member?');">
                                         @csrf

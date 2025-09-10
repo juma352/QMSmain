@@ -16,6 +16,7 @@ class ProgramController extends Controller
 {
     public function index()
     {
+        $this->authorize('viewAny', Program::class);
         $programs = Program::with(['school.subdivision', 'facultyMember'])->latest()->get();
         return view('programs.index', compact('programs'));
     }
@@ -29,6 +30,8 @@ class ProgramController extends Controller
 
     public function storeNew(Request $request)
     {
+        $this->authorize('create', Program::class);
+        
         $validated = $request->validate([
             'program_name' => 'required|string|max:255',
             'school_id' => 'required|exists:schools,id',

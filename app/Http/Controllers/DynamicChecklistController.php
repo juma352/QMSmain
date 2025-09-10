@@ -429,7 +429,10 @@ public function update(Request $request, $id)
      */
     public function resultsIndex()
     {
-        $submissions = \App\Models\ChecklistSubmission::with(['checklist', 'user', 'program'])
+        $submissions = \App\Models\ChecklistSubmission::whereHas('checklist', function ($query) {
+            $query->whereNull('type'); // Filter for generated checklists (type is NULL)
+        })
+            ->with(['checklist', 'user', 'program'])
             ->latest()
             ->paginate(15);
 
